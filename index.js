@@ -229,14 +229,14 @@ class TerminalAnimation {
         }
     }
 
-    async handleLink(link) {
+    async handleLink(link, linkText) {
         if (!link) return;
-        
+
         const linkElement = document.createElement('a');
         linkElement.href = link;
-        linkElement.target = '_blank';
+        if (!link.startsWith('#')) linkElement.target = '_blank';
         linkElement.className = 'terminal-link';
-        linkElement.textContent = 'Opening project...';
+        linkElement.textContent = linkText || 'Opening project...';
         
         this.content.appendChild(linkElement);
         await this.typeCharacter('\n', 'output-text');
@@ -248,7 +248,7 @@ class TerminalAnimation {
         const command = this.commands[this.currentLine];
         await this.typeCommand(command.command);
         await this.showOutput(command.output);
-        await this.handleLink(command.link);
+        await this.handleLink(command.link, command.linkText);
 
         await new Promise(resolve => setTimeout(resolve, 800));
         
@@ -267,6 +267,81 @@ class TerminalAnimation {
 }
 
 // Terminal commands configuration
+
+// Professional projects (AMOREPACIFIC) – no public repos, so the last command points to the contact section
+const networkCommands = [
+    {
+        command: 'ls',
+        output: 'NetworkOptimization/'
+    },
+    {
+        command: 'cd NetworkOptimization',
+        output: null
+    },
+    {
+        command: 'cat project_info.txt',
+        output: 'Project: Network Infrastructure & Authentication Optimization\nCompany: AMOREPACIFIC (2026)\nTech Stack: Cisco Meraki, RADIUS, Wireless APs, ISP Failover, Vendor Management\nStatus: Completed'
+    },
+    {
+        command: 'cat results.log',
+        output: '[OK] Auth success: 95.7% -> 100%\n[OK] RADIUS timeouts: 17 -> 0\n[OK] Login response time: -70%\n[OK] Disconnections: -80%+'
+    },
+    {
+        command: 'contact --about network',
+        link: '#contact',
+        linkText: 'Ask me about this project ->'
+    }
+];
+
+const cloudCommands = [
+    {
+        command: 'ls',
+        output: 'CloudMigration/'
+    },
+    {
+        command: 'cd CloudMigration',
+        output: null
+    },
+    {
+        command: 'cat project_info.txt',
+        output: 'Project: Enterprise System & Database Cloud Migration\nCompany: AMOREPACIFIC (2026)\nTech Stack: AWS, Oracle Database, PCS (WMS), Zone-Based Visibility\nStatus: Migrated / Smart warehouse in progress'
+    },
+    {
+        command: 'cat results.log',
+        output: '[OK] Oracle PCS DB + app migrated to AWS\n[OK] ~20% cheaper than new hardware\n[..] Zone-based visibility for a smart,\n     automated warehouse (in progress)'
+    },
+    {
+        command: 'contact --about cloud',
+        link: '#contact',
+        linkText: 'Ask me about this project ->'
+    }
+];
+
+const sapCommands = [
+    {
+        command: 'ls',
+        output: 'SAP_EDI_Integration/'
+    },
+    {
+        command: 'cd SAP_EDI_Integration',
+        output: null
+    },
+    {
+        command: 'cat project_info.txt',
+        output: 'Project: SAP ERP Development: ULTA Beauty & EDI Integration\nCompany: AMOREPACIFIC (2026)\nTech Stack: SAP ERP, EDI, Order-to-Cash\nStatus: Completed'
+    },
+    {
+        command: 'cat results.log',
+        output: '[OK] EDI: orders, ship notices, invoices\n[OK] SAP ERP <-> ULTA Beauty integration\n[OK] ~7,000 sales orders analyzed\n[OK] Revenue recognition & audit compliance'
+    },
+    {
+        command: 'contact --about sap-edi',
+        link: '#contact',
+        linkText: 'Ask me about this project ->'
+    }
+];
+
+// Development projects
 const autowiseCommands = [
     {
         command: 'ls',
@@ -324,10 +399,16 @@ const likelionusCommands = [
     }
 ];
 
+const networkTerminal = new TerminalAnimation('network-terminal', networkCommands);
+const cloudTerminal = new TerminalAnimation('cloud-terminal', cloudCommands);
+const sapTerminal = new TerminalAnimation('sap-terminal', sapCommands);
 const autowiseTerminal = new TerminalAnimation('autowise-terminal', autowiseCommands);
 const synczoneTerminal = new TerminalAnimation('synczone-terminal', synczoneCommands);
 const likelionusTerminal = new TerminalAnimation('likelionus-terminal', likelionusCommands);
 
+networkTerminal.start();
+cloudTerminal.start();
+sapTerminal.start();
 autowiseTerminal.start();
 synczoneTerminal.start();
 likelionusTerminal.start();
